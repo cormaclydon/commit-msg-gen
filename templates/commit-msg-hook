@@ -1,0 +1,55 @@
+#!/bin/sh
+# AI Commit Message Generator - commit-msg hook
+# This hook validates that commit messages follow Conventional Commits format
+#
+# Installation:
+#   ai-commit install-hooks
+#
+# Manual installation:
+#   cp templates/commit-msg-hook .git/hooks/commit-msg
+#   chmod +x .git/hooks/commit-msg
+
+COMMIT_MSG_FILE=$1
+
+# Read the commit message (first non-comment, non-empty line)
+COMMIT_MSG=$(grep -v "^#" "$COMMIT_MSG_FILE" | grep -v "^$" | head -n 1)
+
+# Skip validation for special commits
+if echo "$COMMIT_MSG" | grep -qE "^(Merge|Revert|fixup!|squash!|amend!)"; then
+    exit 0
+fi
+
+# Skip if message is empty (will be caught by git)
+if [ -z "$COMMIT_MSG" ]; then
+    exit 0
+fi
+
+# Check if ai-commit command is available
+if command -v ai-commit >/dev/null 2>&1; then
+    # Use ai-commit for validation
+    ai-commit validate "$COMMIT_MSG_FILE"
+    exit $?
+fi
+
+# Fallback: basic Conventional Commits format check
+# Pattern: type(scope): description OR type: description
+if ! echo "$COMMIT_MSG" | grep -qE "^[a-z]+(\([a-zA-Z0-9_-]+\))?:.+$"; then
+    echo ""
+    echo "Warning: Commit message may not follow Conventional Commits format"
+    echo ""
+    echo "Expected format:"
+    echo "  type(scope): description"
+    echo "  type: description"
+    echo ""
+    echo "Valid types: feat, fix, docs, style, refactor, perf, test, chore, ci, build"
+    echo ""
+    echo "Examples:"
+    echo "  feat(auth): add login functionality"
+    echo "  fix: resolve null pointer exception"
+    echo "  docs: update API documentation"
+    echo ""
+    # Don't block the commit, just warn
+    # To block, change this to: exit 1
+fi
+
+exit 0

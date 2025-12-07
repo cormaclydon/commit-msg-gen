@@ -1,0 +1,69 @@
+# AI Commit Message Generator Configuration
+# Copy this file to ~/.config/ai-commit/config.yaml to customize
+
+# LLM Configuration
+llm:
+  # Ollama model to use for generating commit messages
+  # Recommended: qwen2.5-coder:7b, llama3.2:3b, codellama:7b
+  model: "qwen2.5-coder:7b"
+
+  # Temperature for generation (0.0-1.0)
+  # Lower = more consistent, Higher = more creative
+  temperature: 0.3
+
+  # Maximum tokens to generate
+  max_tokens: 500
+
+# Suggestion settings
+suggestions:
+  # Number of suggestions to generate
+  count: 3
+
+  # Learn from commit history
+  learn_from_history: true
+
+  # Number of historical commits to analyze
+  history_limit: 50
+
+# Conventional Commits configuration
+conventional:
+  # Allowed commit types
+  types:
+    - feat      # New feature
+    - fix       # Bug fix
+    - docs      # Documentation
+    - style     # Code style (formatting, semicolons, etc)
+    - refactor  # Code refactoring
+    - perf      # Performance improvement
+    - test      # Adding/updating tests
+    - chore     # Maintenance tasks
+    - ci        # CI/CD changes
+    - build     # Build system changes
+
+  # Require scope in commit messages
+  require_scope: false
+
+  # Maximum description length
+  max_description_length: 72
+
+# Git hook settings
+hooks:
+  # Enable prepare-commit-msg hook
+  enable_prepare_commit_msg: true
+
+  # Enable commit-msg validation hook
+  enable_commit_msg: true
+
+  # Block commits with invalid format (vs just warn)
+  strict_validation: false
+
+# Output settings
+output:
+  # Show reasoning for each suggestion
+  show_reasoning: true
+
+  # Show confidence scores
+  show_confidence: true
+
+  # Use colors in output
+  colors: true
